@@ -18,6 +18,8 @@ extra-source-files: README.md
 synopsis:           A DSL for LLVM IR code generation based on llvm-hs.
 description:
   A DSL for LLVM IR code generation. Heavily inspired by llvm-hs.
+tested-with:
+  ghc ==9.2.8 || ghc ==9.4.8 || ghc ==9.6.6 || ==9.8.4
 
 custom-setup
   setup-depends:
