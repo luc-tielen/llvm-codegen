@@ -1,6 +1,8 @@
 -- NOTE: Copied from the llvm-hs project. Only modification is the LLVM version.
 
 {-# LANGUAGE CPP, FlexibleInstances #-}
+{-# LANGUAGE OverloadedStrings #-}
+
 import Control.Exception (SomeException, try)
 import Control.Monad
 import Data.Char
@@ -15,6 +17,10 @@ import Distribution.Simple.Program
 import Distribution.Simple.Setup hiding (Flag)
 import Distribution.System
 import System.Environment
+
+#if MIN_VERSION_Cabal(3,14,0)
+import Distribution.Utils.Path
+#endif
 
 #ifdef MIN_VERSION_Cabal
 #if MIN_VERSION_Cabal(2,0,0)
@@ -173,8 +179,13 @@ main = do
               }
            }
           configFlags' = confFlags {
+#if MIN_VERSION_Cabal(3,14,0)
+            configExtraLibDirs = fmap makeSymbolicPath libDirs ++ configExtraLibDirs confFlags,
+            configExtraIncludeDirs = fmap makeSymbolicPath includeDirs ++ configExtraIncludeDirs confFlags
+#else
             configExtraLibDirs = libDirs ++ configExtraLibDirs confFlags,
             configExtraIncludeDirs = includeDirs ++ configExtraIncludeDirs confFlags
+#endif
            }
       addLLVMToLdLibraryPath configFlags'
       confHook simpleUserHooks (genericPackageDescription', hookedBuildInfo) configFlags',
@@ -208,7 +219,12 @@ main = do
 #ifdef MIN_VERSION_Cabal_2_0_0
                         componentLocalBuildInfo
 #endif
+
+#if MIN_VERSION_Cabal(3,12,0)
+      in ("hsc", newHsc) : origHookedPreprocessors,
+#else
       in [("hsc", newHsc)] ++ origHookedPreprocessors,
+#endif
 
     buildHook = \packageDesc localBuildInfo userHooks buildFlags ->
       do addLLVMToLdLibraryPath (configFlags localBuildInfo)
