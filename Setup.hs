@@ -1,6 +1,8 @@
 -- NOTE: Copied from the llvm-hs project. Only modification is the LLVM version.
 
 {-# LANGUAGE CPP, FlexibleInstances #-}
+{-# LANGUAGE OverloadedStrings #-}
+
 import Control.Exception (SomeException, try)
 import Control.Monad
 import Data.Char
@@ -208,7 +210,12 @@ main = do
 #ifdef MIN_VERSION_Cabal_2_0_0
                         componentLocalBuildInfo
 #endif
+
+#if MIN_VERSION_Cabal(3,12,0)
+      in ("hsc", newHsc) : origHookedPreprocessors,
+#else
       in [("hsc", newHsc)] ++ origHookedPreprocessors,
+#endif
 
     buildHook = \packageDesc localBuildInfo userHooks buildFlags ->
       do addLLVMToLdLibraryPath (configFlags localBuildInfo)
