@@ -19,7 +19,7 @@ synopsis:           A DSL for LLVM IR code generation based on llvm-hs.
 description:
   A DSL for LLVM IR code generation. Heavily inspired by llvm-hs.
 tested-with:
-  ghc ==9.2.8 || ==9.4.8 || ==9.6.6 || ==9.8.4 || ==9.10.1
+  ghc ==9.2.8 || ==9.4.8 || ==9.6.6 || ==9.8.4 || ==9.10.1 || ==9.12.1
 
 custom-setup
   setup-depends:
